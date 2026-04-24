@@ -1,4 +1,5 @@
 from rest_framework import permissions
+from tasks.models import Project
 
 
 class IsProjectOwner(permissions.BasePermission):
@@ -10,7 +11,6 @@ class IsProjectMember(permissions.BasePermission):
     def has_permission(self, request, view):
         project_id = view.kwargs.get('project_id')
         if project_id:
-            from tasks.models import Project
             try:
                 project = Project.objects.get(pk=project_id)
                 return project.is_member(request.user)

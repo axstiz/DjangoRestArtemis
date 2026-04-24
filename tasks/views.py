@@ -5,6 +5,7 @@ from rest_framework.permissions import IsAuthenticated
 from django_filters.rest_framework import DjangoFilterBackend
 import django_filters
 from django.db.models import Q
+from django.contrib.auth import get_user_model
 
 from tasks.models import Project, Task
 from tasks.serializers import (
@@ -47,7 +48,7 @@ class ProjectViewSet(viewsets.ModelViewSet):
         user_id = request.data.get('user_id')
         if not user_id:
             return Response({'detail': 'user_id required'}, status=status.HTTP_400_BAD_REQUEST)
-        from django.contrib.auth import get_user_model
+
         User = get_user_model()
         try:
             user = User.objects.get(pk=user_id)
@@ -62,7 +63,7 @@ class ProjectViewSet(viewsets.ModelViewSet):
         user_id = request.parser_context.get('kwargs', {}).get('user_id')
         if not user_id:
             return Response({'detail': 'user_id required'}, status=status.HTTP_400_BAD_REQUEST)
-        from django.contrib.auth import get_user_model
+
         User = get_user_model()
         try:
             user = User.objects.get(pk=user_id)

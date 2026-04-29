@@ -96,7 +96,8 @@ class TaskCreateUpdateSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Task
-        fields = ['title', 'description', 'priority', 'status', 'deadline', 'assignee']
+        fields = ['id', 'title', 'description', 'priority', 'status', 'deadline', 'assignee']
+        read_only_fields = ['id']
 
     def validate_assignee(self, value):
         project = self.context.get('project')

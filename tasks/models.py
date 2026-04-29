@@ -1,9 +1,32 @@
 from django.db import models
 from django.contrib.auth.models import AbstractUser
+from django.contrib.auth.models import UserManager
+
+
+class CustomUserManager(UserManager):
+    def create_user(self, username=None, email=None, password=None, **extra_fields):
+        if username is None and email is not None:
+            username = email
+        if not username:
+            raise ValueError('The Username field must be set')
+        if not email:
+            email = username
+        email = self.normalize_email(email)
+        return super().create_user(username, email, password, **extra_fields)
+
+    def create_superuser(self, username=None, email=None, password=None, **extra_fields):
+        extra_fields.setdefault('is_staff', True)
+        extra_fields.setdefault('is_superuser', True)
+        return self.create_user(username, email, password, **extra_fields)
 
 
 class User(AbstractUser):
     email = models.EmailField(unique=True)
+
+    USERNAME_FIELD = 'email'
+    REQUIRED_FIELDS = []
+
+    objects = CustomUserManager()
 
     class Meta:
         db_table = 'users'

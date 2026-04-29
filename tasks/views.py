@@ -60,7 +60,7 @@ class ProjectViewSet(viewsets.ModelViewSet):
     @action(detail=True, methods=['delete'], permission_classes=[IsProjectOwner])
     def remove_member(self, request, pk=None):
         project = self.get_object()
-        user_id = request.parser_context.get('kwargs', {}).get('user_id')
+        user_id = request.query_params.get('user_id') or request.data.get('user_id')
         if not user_id:
             return Response({'detail': 'user_id required'}, status=status.HTTP_400_BAD_REQUEST)
 
@@ -137,8 +137,7 @@ class ProjectTasksView(viewsets.ModelViewSet):
         self.perform_destroy(instance)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
-    @action(detail=True, methods=['patch'])
-    def update_status(self, request, pk=None):
+    def update_status(self, request, project_id=None, pk=None):
         task = self.get_object()
         if task.assignee != request.user and task.project.owner != request.user:
             return Response(
